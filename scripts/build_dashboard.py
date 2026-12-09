@@ -744,8 +744,8 @@ def _lead_banner() -> str:
     """State the epistemic status of the page before any number is read."""
     return (
         '<p class="coverage lead">'
-        "<strong>Demo.</strong> Detector thresholds are set on synthetic injected cases, "
-        "not calibrated on confirmed fraud cases, so legitimate funds can appear here. "
+        "<strong>Demo.</strong> The public dashboard uses real CVM filings. Synthetic "
+        "data is used separately to test the detectors. Legitimate funds can be flagged. "
         "<strong>Leads, not verdicts.</strong> "
         "A flag is a statistical pattern, not an allegation. "
         "Priority review means strong signals in at least two independent evidence "
@@ -807,11 +807,11 @@ def _methodology_html() -> str:
     return """
 <div class="methodology">
   <h2>How this screen works</h2>
-  <p>The pipeline reads CVM's public filings (daily NAV/flows, portfolio
-     composition, fund registry) and runs about 19 independent statistical
-     detectors per fund. None are machine-learned — every one is a threshold
-     or z-score check, fast and free of training data, but only as good as
-     its threshold for a given fund type.</p>
+  <p><strong>Public dashboard data:</strong> the funds and results shown on
+     the public site come from real CVM filings. The pipeline combines daily
+     net asset values and flows, portfolio composition, and fund registry
+     records. It screens these inputs using statistical rules such as thresholds
+     and z-scores. The suitability of a rule can vary by fund type.</p>
 
   <table>
     <thead><tr><th>Family</th><th>Detectors</th><th>What it flags</th></tr></thead>
@@ -831,15 +831,19 @@ def _methodology_html() -> str:
     </tbody>
   </table>
 
-  <h2>What's actually been measured</h2>
-  <p>A synthetic-data eval harness (<code>evals/</code>) injects labeled fraud
-     into 4 of 40 funds per signal and checks recall and false-positive rate
-     against the other 36 clean funds. Recall is 100% on every signal tested;
-     false-positive rate on the clean synthetic funds ranges 0&ndash;10%. That
-     is real evidence the core logic works — but it is a synthetic universe,
-     not real CVM data, where legitimate funds have structural quirks
-     (feeder/master fund families, illiquid credit, small AUM) a synthetic
-     fixture doesn't reproduce.</p>
+  <h2>How the synthetic test data is generated</h2>
+  <p>The test generator (<code>evals/fixtures.py</code>)
+     uses a fixed random seed to create 40 fictional funds over 180 business days.
+     It simulates NAV using random daily returns and subscriptions and
+     redemptions using lognormal draws. It builds portfolios and registry
+     records using the same column formats as CVM filings.</p>
+  <p>For each tested signal, the evaluation injects a labeled anomaly into
+     four fictional funds and measures how many the detector catches. It
+     measures false positives separately on the original 40 funds without
+     injected anomalies. In this synthetic benchmark, recall was 100% across
+     the tested signals and the false-positive rate ranged from 0&ndash;10%.
+     These figures apply to the synthetic tests only. Real-world accuracy
+     has yet to be measured against confirmed fraud cases.</p>
 
   <h2>A known false-positive source, and the fix</h2>
   <p>An early full-manager run flagged 90 of 94 funds (96%) at a major,
